@@ -351,16 +351,16 @@
       <div class="slide" id="slide" hidden>
         <div class="slide-trail" aria-hidden="true"></div>
         <span class="slide-dock" aria-hidden="true"></span>
-        <span class="slide-label slide-idle" aria-hidden="true">Slide to download<span class="slide-size">&nbsp;· 165 MB</span></span>
+        <span class="slide-label slide-idle" aria-hidden="true">Slide to download<span class="slide-size">&nbsp;· 145 MB</span></span>
         <span class="slide-label slide-ready" aria-hidden="true">Release to download</span>
         <span class="slide-label slide-done" role="status" aria-live="polite">Downloading…</span>
-        <button class="slide-puck" type="button" aria-label="Download Aurealis-Bahn for Mac, 165 MB. Press Enter, or drag to the right.">
+        <button class="slide-puck" type="button" aria-label="Download Aurealis-Bahn for Mac, 145 MB. Press Enter, or drag to the right.">
           <svg class="go" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 16h12M12.5 11.5 17 16l-4.5 4.5"/><circle cx="23.5" cy="16" r="4.2" stroke-width="1.8"/><circle cx="23.5" cy="16" r="1.5" fill="currentColor" stroke="none"/></svg>
           <svg class="tick" viewBox="0 0 32 32" fill="none" stroke="#6af0bd" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 16.5l5 5 10-11"/></svg>
         </button>
       </div>
-      <a class="btn" id="dl-link" href="https://github.com/aadhavprabhu-max/aurealis-bahn/releases/latest/download/Aurealis-Bahn-macOS.zip" download>Download for Mac · 165 MB</a>
-      <p class="meta"><span>Version 8.1</span><span>6 December 2026</span><span>macOS 13 or later</span><span>Windows coming soon</span></p>
+      <a class="btn" id="dl-link" href="https://github.com/aadhavprabhu-max/aurealis-bahn/releases/latest/download/Aurealis-Bahn-macOS.zip" download>Download for Mac · 145 MB</a>
+      <p class="meta"><span>Version 8.2</span><span>6 December 2026</span><span>macOS 13 or later</span><span>Windows coming soon</span></p>
       <details class="first">
         <summary>First time opening?</summary>
         <ol>
@@ -698,7 +698,7 @@
     link.hidden = true;
     const direct = document.createElement('p');
     direct.className = 'direct';
-    direct.innerHTML = 'Or <a href="' + link.getAttribute('href') + '" download>download directly</a> (.zip, 165 MB)';
+    direct.innerHTML = 'Or <a href="' + link.getAttribute('href') + '" download>download directly</a> (.zip, 145 MB)';
     slide.after(direct);
     let x = 0, max = 0, start = 0, drag = false, busy = false, wasReady = false, touched = false;
     let lastX = 0, lastT = 0, vel = 0;
