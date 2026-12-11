@@ -64,23 +64,32 @@
   .skip { position: absolute; left: -999px; top: 8px; background: var(--navy); color: #fff; padding: 8px 14px; border-radius: 980px; z-index: 30; font-weight: 600; }
   .skip:focus { left: 12px; }
 
-  /* Navigation: clear over the sky, frosted white once you scroll. */
+  /* Navigation: a small frosted island floating at the top, not a full-width
+     bar. It sits a little clearer over the sky and firms up once you scroll. */
   header {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 20;
-    transition: background .3s, box-shadow .3s, backdrop-filter .3s;
+    position: fixed; top: 0; left: 0; right: 0; z-index: 20; pointer-events: none;
+    display: flex; justify-content: center; padding: 14px 16px 0;
   }
-  header.scrolled {
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: saturate(180%) blur(18px); -webkit-backdrop-filter: saturate(180%) blur(18px);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.07);
+  header .wrap {
+    pointer-events: auto; display: flex; align-items: center; gap: 22px;
+    height: 54px; max-width: calc(100vw - 32px); margin: 0; padding: 0 7px 0 22px; border-radius: 980px;
+    background: rgba(255, 255, 255, 0.62);
+    backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.7), 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 24px rgba(0, 0, 0, 0.06);
+    transition: background .35s, box-shadow .35s, height .35s cubic-bezier(.3, 1.2, .4, 1);
   }
-  header .wrap { display: flex; align-items: center; gap: 16px; height: 72px; max-width: 1240px; }
-  .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 700; font-size: 20px; letter-spacing: -0.03em; flex: 1 1 0; }
+  header.scrolled .wrap {
+    background: rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.8), 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 10px 34px rgba(0, 0, 0, 0.12);
+  }
+  .logo { display: inline-flex; align-items: center; color: var(--ink); font-weight: 700; font-size: 17px; letter-spacing: -0.025em; white-space: nowrap; }
   .logo:hover { text-decoration: none; }
-  header nav { display: flex; gap: 30px; }
-  header nav a { color: var(--ink); font-size: 15px; font-weight: 500; opacity: .78; transition: opacity .2s; }
-  header nav a:hover, header nav a[aria-current="true"] { opacity: 1; text-decoration: none; }
-  .head-cta { flex: 1 1 0; display: flex; justify-content: flex-end; }
+  header nav { display: flex; gap: 2px; }
+  header nav a { color: var(--ink); font-size: 14px; font-weight: 500; padding: 7px 13px; border-radius: 980px; opacity: .72; white-space: nowrap; transition: opacity .2s, background .25s; }
+  header nav a:hover { opacity: 1; text-decoration: none; }
+  header nav a[aria-current="true"] { opacity: 1; text-decoration: none; background: rgba(0, 0, 0, 0.06); }
+  .head-cta { display: flex; }
+  .head-cta .pill { padding: 9px 17px; font-size: 14px; }
   .pill {
     display: inline-flex; align-items: center; gap: 8px; background: var(--navy); color: #fff;
     font-weight: 600; font-size: 15px; padding: 11px 20px; border-radius: 980px; letter-spacing: -0.01em;
@@ -442,9 +451,10 @@
   }
   @media (max-width: 600px) {
     .wrap, .hero-shot { padding: 0 18px; }
-    header .wrap { height: 62px; }
-    .logo { font-size: 18px; }
-    .pill { padding: 9px 16px; font-size: 14px; }
+    header { padding-top: 10px; }
+    header .wrap { height: 50px; gap: 16px; padding-left: 18px; }
+    .logo { font-size: 16px; }
+    .head-cta .pill { padding: 8px 15px; font-size: 13.5px; }
     .hero { padding-top: 112px; }
     .get { padding: 7px; }
     .slide { --pw: 52px; }
