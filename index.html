@@ -251,6 +251,97 @@
   .btn { display: inline-flex; align-items: center; gap: 8px; background: var(--navy); color: #fff; font-weight: 600; padding: 15px 28px; border-radius: 980px; font-size: 17px; }
   .btn:hover { text-decoration: none; filter: brightness(1.15); }
 
+  /* Ticket printer: drops down under the slider once you slide, prints a
+     ticket line by line; pull the ticket down to tear it off, then drag it
+     into the bin. Our own take on a "receipt printer" idea (credits). */
+  .printer { display: grid; grid-template-rows: 0fr; opacity: 0; width: min(400px, 100%); margin: 0 auto; transition: grid-template-rows .6s cubic-bezier(.3, 1.15, .4, 1), opacity .35s, margin-top .6s cubic-bezier(.3, 1.15, .4, 1); }
+  .printer.open { grid-template-rows: 1fr; opacity: 1; margin-top: 26px; }
+  .printer-in { min-height: 0; overflow: hidden; padding: 0 14px 30px; margin: 0 -14px; }
+  .printer.settled .printer-in { overflow: visible; }
+  .machine {
+    position: relative; z-index: 1; border-radius: 26px; padding: 12px 12px 30px; text-align: left;
+    background: linear-gradient(180deg, #2c2c2e, #1d1d1f); color: #f5f5f7;
+    box-shadow: 0 22px 40px -22px rgba(0, 0, 0, 0.6), 0 6px 14px -8px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  }
+  .machine-top { display: flex; align-items: center; justify-content: space-between; height: 34px; padding: 0 6px 6px; }
+  .machine-top .mark { font-weight: 700; font-size: 13px; letter-spacing: -0.01em; color: rgba(245, 245, 247, 0.55); }
+  .lamp { width: 8px; height: 8px; border-radius: 50%; background: #48484a; box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.5); transition: background .3s, box-shadow .3s; }
+  .printer[data-stage="printing"] .lamp { background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.7); animation: blink .35s steps(2) infinite; }
+  .printer[data-stage="complete"] .lamp { background: #fff; box-shadow: 0 0 8px rgba(255, 255, 255, 0.5); }
+  @keyframes blink { 50% { opacity: .35; } }
+  .screen { border-radius: 16px; background: #0b0b0c; padding: 16px 18px; box-shadow: inset 0 0 24px 4px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
+  .screen-row { display: flex; justify-content: space-between; gap: 14px; }
+  .screen-row b { display: block; font-size: 16px; font-weight: 600; letter-spacing: -0.015em; }
+  .screen-row span { display: block; font-size: 13px; color: #a1a1a6; }
+  .screen .fare { text-align: right; }
+  .screen .fare b { font-size: 20px; }
+  .status { display: flex; align-items: center; gap: 9px; margin-top: 16px; font-size: 13px; color: #a1a1a6; font-weight: 500; }
+  .status .ind { display: grid; width: 18px; height: 18px; flex: none; }
+  .status .ind svg { grid-area: 1 / 1; width: 18px; height: 18px; transition: opacity .18s, transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+  .status .spin { animation: spin .8s linear infinite; }
+  .status .ok { opacity: 0; transform: scale(.6); }
+  .printer[data-stage="complete"] .status .spin { opacity: 0; transform: scale(.6); }
+  .printer[data-stage="complete"] .status .ok { opacity: 1; transform: none; }
+  .printer[data-stage="complete"] .status { color: #f5f5f7; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  .slot { position: absolute; left: 22px; right: 22px; bottom: 12px; height: 8px; border-radius: 4px; background: #000; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 255, 255, 0.08); }
+  /* The paper window: clips the paper at the slot, open to the sides and below. */
+  .feed { position: relative; z-index: 2; width: 82%; margin: -16px auto 0; clip-path: inset(0 -60px -600px -60px); }
+  .feed::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: -2px; height: 7px; background: rgba(0, 0, 0, 0.55); filter: blur(4px); pointer-events: none; }
+  .ticket { position: relative; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.16)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.08)); transform: translateY(calc(-100% + 2px)); touch-action: none; user-select: none; -webkit-user-select: none; outline: none; }
+  .printer[data-stage="complete"] .ticket { cursor: grab; }
+  .ticket.held { cursor: grabbing; }
+  .ticket:focus-visible .paper { outline: 2px solid #000; outline-offset: -6px; }
+  .paper {
+    background: #fdfdfb linear-gradient(180deg, rgba(0, 0, 0, 0.035), transparent 26px);
+    padding: 26px 22px 30px; color: #111; text-align: left;
+    font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.02em;
+  }
+  .paper h3 { margin: 0; text-align: center; font-size: 15px; font-weight: 700; letter-spacing: 0.24em; }
+  .paper .kind { text-align: center; color: #6e6e73; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }
+  .paper hr { border: 0; border-top: 1.5px dashed #c7c7cc; margin: 14px 0; }
+  .paper .row { display: flex; justify-content: space-between; gap: 12px; }
+  .paper .row span:first-child { color: #6e6e73; }
+  .paper .route { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; }
+  .paper .route span:nth-child(odd) { color: #6e6e73; }
+  .paper .route b { font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .paper .total { align-items: baseline; margin-top: 8px; }
+  .paper .total span:first-child { color: #111; font-weight: 700; letter-spacing: 0.16em; }
+  .paper .total b { font-size: 22px; letter-spacing: 0.02em; }
+  .paper .bars { display: block; width: 200px; height: 42px; margin: 18px auto 4px; }
+  .paper .code { text-align: center; font-size: 10px; letter-spacing: 0.3em; color: #6e6e73; }
+  .paper .bye { text-align: center; margin-top: 12px; font-size: 11px; color: #6e6e73; letter-spacing: 0.1em; text-transform: uppercase; }
+  /* What stays in the printer after a tear. */
+  .stub { display: none; height: 12px; background: #fdfdfb; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.12)); }
+  .feed.torn .stub { display: block; }
+  .tear-hint { margin: 14px 0 0; font-size: 13px; color: var(--ink3); font-weight: 500; opacity: 0; transition: opacity .4s; }
+  .printer[data-stage="complete"]:not(.is-torn) .tear-hint { opacity: 1; }
+  .tear-hint::before { content: "↓ "; }
+  /* The torn ticket, loose on the page. */
+  .loose-layer { position: absolute; left: 0; top: 0; width: 100%; z-index: 80; overflow: hidden; pointer-events: none; }
+  .ticket.loose { position: absolute; margin: 0; transform: none; pointer-events: auto; }
+  .ticket.loose.float { transition: transform .5s cubic-bezier(.3, 1.3, .5, 1); }
+  /* The bin, bottom right, once there's something to throw away. */
+  .bin {
+    position: fixed; z-index: 81; right: calc(22px + env(safe-area-inset-right)); bottom: calc(22px + env(safe-area-inset-bottom));
+    width: 68px; height: 68px; border: 0; border-radius: 50%; padding: 0; display: grid; place-items: center; cursor: pointer;
+    background: #fff; color: #000; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08), 0 14px 34px rgba(0, 0, 0, 0.18);
+    transform: translateY(140%) scale(.7); opacity: 0; pointer-events: none;
+    transition: transform .5s cubic-bezier(.3, 1.4, .5, 1), opacity .25s, box-shadow .25s;
+  }
+  .bin.show { transform: none; opacity: 1; pointer-events: auto; }
+  .bin.show.near { transform: scale(1.14); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1), 0 18px 40px rgba(0, 0, 0, 0.26); }
+  .bin svg { width: 32px; height: 32px; overflow: visible; }
+  .bin .lid { transform-origin: 6px 7px; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+  .bin:hover .lid, .bin.near .lid { transform: translateY(-2px) rotate(-24deg); }
+  .bin.gulp { animation: gulp .5s cubic-bezier(.3, 1.5, .5, 1); }
+  @keyframes gulp { 30% { transform: scale(.86, 1.08); } 60% { transform: scale(1.08, .94); } }
+  .bin:focus-visible { outline: 2px solid #000; outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    .printer, .bin, .ticket.loose.float { transition-duration: .01s; }
+    .status .spin, .printer[data-stage="printing"] .lamp { animation: none; }
+  }
+
   /* Sections: lots of air, centred heads, white cards. */
   section { padding: 150px 0 0; }
   .head { text-align: center; margin-bottom: 56px; }
@@ -357,6 +448,9 @@
     .hero { padding-top: 112px; }
     .get { padding: 7px; }
     .slide { --pw: 52px; }
+    .printer { width: min(360px, 100%); }
+    .paper { padding: 22px 16px 26px; font-size: 11.5px; }
+    .bin { width: 60px; height: 60px; }
     /* Smaller clouds, and none cut off where the sky ends. */
     .cloud { width: calc(var(--w) * 0.55); height: calc(var(--w) * 0.23); }
     .cloud:nth-child(1) { top: 520px; }
@@ -446,6 +540,54 @@
         </button>
       </div>
       <a class="btn" id="dl-link" href="https://github.com/aadhavprabhu-max/aurealis-bahn/releases/latest/download/Aurealis-Bahn-macOS.zip" download>Download for Mac · 149 MB</a>
+    </div>
+    <!-- The ticket printer: shown once you slide to download (script below). -->
+    <div class="printer" id="printer" role="region" aria-label="Ticket printer" hidden>
+      <div class="printer-in">
+        <div class="machine">
+          <div class="machine-top"><span class="mark">Aurealis-Bahn</span><span class="lamp" aria-hidden="true"></span></div>
+          <div class="screen">
+            <div class="screen-row">
+              <div><b>Aurealis-Bahn for Mac</b><span>Version 8.4 · 149 MB</span></div>
+              <div class="fare"><span>Fare</span><b>Free</b></div>
+            </div>
+            <div class="status">
+              <span class="ind" aria-hidden="true">
+                <svg class="spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 3a9 9 0 1 1-9 9"/></svg>
+                <svg class="ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff"/><path d="M7.5 12.4l3 3 6-6.6" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <span class="status-text" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+          <span class="slot" aria-hidden="true"></span>
+        </div>
+        <div class="feed">
+          <div class="stub" aria-hidden="true"></div>
+          <article class="ticket" id="ticket" tabindex="-1" aria-label="Your ticket. Press Enter to tear it off." aria-hidden="true">
+            <div class="paper">
+              <h3>AUREALIS-BAHN</h3>
+              <div class="kind">Metro ticket · Single journey</div>
+              <hr>
+              <div class="route"><span>From</span><b>Your Mac</b><span>To</span><b>Aurealis</b></div>
+              <hr>
+              <div class="row"><b>AUREALIS-BAHN FOR MAC</b></div>
+              <div class="row"><span>Version 8.4 · 149 MB</span></div>
+              <hr>
+              <div class="row"><span>Fare</span><span>0.00</span></div>
+              <div class="row"><span>Lines</span><span>U1–U10</span></div>
+              <div class="row total"><span>TOTAL</span><b>FREE</b></div>
+              <hr>
+              <div class="row"><span>Ticket</span><span class="t-no">AB-0000</span></div>
+              <div class="row"><span>Issued</span><span class="t-date"></span></div>
+              <div class="row"><span>Valid</span><span>Forever</span></div>
+              <svg class="bars" viewBox="0 0 200 42" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <div class="code t-code"></div>
+              <div class="bye">Mind the gap</div>
+            </div>
+          </article>
+        </div>
+        <p class="tear-hint" aria-hidden="true">Pull down to tear</p>
+      </div>
     </div>
     <nav class="chips" aria-label="Quick links">
       <a href="#features">Explore the city</a>
@@ -660,6 +802,7 @@
       <p>U7 and U8 trains: "High-Speed Train" by vinish.dev (vinish.dev/free-3d-models), CC BY 4.0.</p>
       <p>City: "Contemporary Apartments 2 B" by Lost Gecko, "One 11 Loft Apartments" by Michael Neil Gow (Sketchfab, CC BY 4.0); Skyscrapers pack by assetfactory.</p>
       <p>Trees and plants: "Maple tree" by atrodler, "Plants Asset Set" by Em Marshall (Sketchfab, CC BY 4.0).</p>
+      <p>The ticket printer under the download slider is inspired by the "Receipt Printer" in dqnamo Lab.</p>
       <p>Neighbourhoods: "residential complex modern apartment building" by saeedakbari, "Soviet Panelki" by My Name Is This (Sketchfab, CC BY 4.0).</p>
       <p>Cars: "Generic passenger car pack" by Comrade1280 (Sketchfab, CC BY 4.0).</p>
       <p>Your car: based on a car model by Ddiaz Design (Sketchfab, CC BY-NC-SA 4.0), badges removed.</p>
@@ -923,6 +1066,12 @@
   frame();
 })();
 </script>
+<button class="bin" id="bin" type="button" aria-label="Bin: throw the ticket away" tabindex="-1">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <g class="lid"><path d="M3.5 6.5h17"/><path d="M9.5 6.5V4.8c0-.7.6-1.3 1.3-1.3h2.4c.7 0 1.3.6 1.3 1.3v1.7"/></g>
+    <path d="M5.5 9l1.1 10.4c.1 1 .9 1.6 1.8 1.6h7.2c.9 0 1.7-.6 1.8-1.6L18.5 9"/><path d="M10 12v5.5M14 12v5.5"/>
+  </svg>
+</button>
 <script>
 (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -999,6 +1148,186 @@
     x0 = null;
   });
 
+  // Ticket printer: prints a ticket after the slide; pull it to tear it off,
+  // then drag it into the bin (or press Enter on it, twice).
+  function makePrinter(buzz) {
+    const box = document.getElementById('printer'), bin = document.getElementById('bin');
+    if (!box || !bin) return null;
+    const feed = box.querySelector('.feed'), ticket = document.getElementById('ticket');
+    const say = box.querySelector('.status-text'), home = ticket.parentNode;
+    let timers = [], feedAnim = null, stage = '', torn = false, bx = 0, by = 0;
+    const later = (ms, f) => timers.push(setTimeout(f, ms));
+    const clear = () => { timers.forEach(clearTimeout); timers = []; if (feedAnim) feedAnim.cancel(); feedAnim = null; };
+    // Zig-zag edges, as a clip-path: always the bottom, the top too once torn.
+    const teeth = (n, d, top) => {
+      const pts = [];
+      if (top) for (let i = 0; i <= n * 2; i++) pts.push(`${(i * 100) / (n * 2)}% ${i % 2 ? 0 : d}px`);
+      else pts.push('0 0', '100% 0');
+      pts.push(`100% calc(100% - ${d}px)`);
+      for (let i = 1; i <= n * 2; i++) pts.push(`${100 - (i * 100) / (n * 2)}% ${i % 2 ? '100%' : `calc(100% - ${d}px)`}`);
+      return `polygon(${pts.join(', ')})`;
+    };
+    const paper = ticket.querySelector('.paper');
+    paper.style.clipPath = teeth(18, 5, false);
+    box.querySelector('.stub').style.clipPath = teeth(18, 5, false);
+    const setStage = (st, text) => { stage = st; box.dataset.stage = st; say.textContent = text; };
+    // A fresh ticket: number, date and a barcode drawn from the number.
+    const fill = () => {
+      const no = String(1000 + Math.floor(Math.random() * 9000));
+      ticket.querySelector('.t-no').textContent = 'AB-' + no;
+      ticket.querySelector('.t-code').textContent = 'AB ' + no;
+      const d = new Date(), mon = d.toLocaleString('en-GB', {month: 'short'}).toUpperCase();
+      ticket.querySelector('.t-date').textContent = `${d.getDate()} ${mon} ${d.getFullYear()} · ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      let seed = +no, x = 2, bars = '';
+      const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      while (x < 196) { const w = 1 + Math.floor(rnd() * 3); if (rnd() > 0.35) bars += `<rect x="${x}" y="0" width="${w}" height="42" fill="#111"/>`; x += w + 1 + Math.floor(rnd() * 2); }
+      ticket.querySelector('.bars').innerHTML = bars;
+    };
+    const putBack = () => {
+      ticket.classList.remove('loose', 'float', 'held');
+      ticket.style.cssText = ''; ticket.getAnimations().forEach(a => a.cancel());
+      home.appendChild(ticket);
+      paper.style.clipPath = teeth(18, 5, false);
+      feed.classList.remove('torn'); box.classList.remove('is-torn');
+      torn = false;
+    };
+    const fold = () => {
+      box.classList.remove('settled', 'open');
+      later(650, () => { box.hidden = true; setStage('', ''); });
+    };
+    function print() {
+      clear();
+      if (torn || ticket.classList.contains('loose')) { putBack(); hideBin(); }
+      fill();
+      ticket.setAttribute('aria-hidden', 'true'); ticket.tabIndex = -1;
+      ticket.style.transform = '';
+      box.hidden = false;
+      void box.offsetWidth;
+      box.classList.add('open');
+      setStage('processing', 'Starting your download');
+      later(650, () => box.classList.add('settled'));
+      later(calm ? 300 : 1000, () => {
+        setStage('printing', 'Printing your ticket');
+        if (!calm) {
+          // Line by line: a short push, a pause, another push.
+          const ys = [-100, -91, -91, -81, -81, -70, -70, -58, -58, -45, -45, -32, -32, -20, -20, -10, -10, -3, -3, 0];
+          const ts = [0, .075, .105, .18, .21, .285, .315, .39, .42, .495, .525, .6, .63, .705, .735, .81, .84, .915, .945, 1];
+          feedAnim = ticket.animate(ys.map((y, i) => ({transform: `translateY(${y === -100 ? 'calc(-100% + 2px)' : y + '%'})`, offset: ts[i]})), {duration: 1750, easing: 'linear', fill: 'forwards'});
+        }
+        later(calm ? 200 : 1800, () => {
+          if (feedAnim) { feedAnim.commitStyles?.(); feedAnim.cancel(); feedAnim = null; }
+          ticket.style.transform = 'none';
+          setStage('complete', 'Download started · your ticket is ready');
+          ticket.removeAttribute('aria-hidden'); ticket.tabIndex = 0;
+        });
+      });
+    }
+    // The bin.
+    const showBin = () => { bin.tabIndex = 0; bin.classList.add('show'); };
+    const hideBin = () => { bin.classList.remove('show', 'near'); bin.tabIndex = -1; };
+    // Where the bin sits once it has slid in (its layout box, not mid-animation).
+    const binBox = () => ({left: bin.offsetLeft, top: bin.offsetTop, right: bin.offsetLeft + bin.offsetWidth, bottom: bin.offsetTop + bin.offsetHeight, width: bin.offsetWidth, height: bin.offsetHeight});
+    const overBin = (cx, cy) => { const r = binBox(), m = 36; return cx > r.left - m && cx < r.right + m && cy > r.top - m && cy < r.bottom + m; };
+    // Tear: the ticket leaves the printer and lies loose on the page.
+    function tearOff(lift) {
+      const r = ticket.getBoundingClientRect();
+      ticket.getAnimations().forEach(a => a.cancel());
+      // A page-sized layer that clips, so a ticket dragged off the edge can't widen the page.
+      let layer = document.querySelector('.loose-layer');
+      if (!layer) { layer = document.createElement('div'); layer.className = 'loose-layer'; document.body.appendChild(layer); }
+      layer.style.height = document.documentElement.scrollHeight + 'px';
+      layer.appendChild(ticket);
+      ticket.classList.add('loose');
+      ticket.style.left = r.left + scrollX + 'px'; ticket.style.top = r.top + scrollY + 'px'; ticket.style.width = r.width + 'px';
+      ticket.style.transform = 'none';
+      paper.style.clipPath = teeth(18, 5, true);
+      feed.classList.add('torn'); box.classList.add('is-torn');
+      torn = true; bx = 0; by = 0;
+      ticket.setAttribute('aria-label', 'Your torn ticket. Press Enter to put it in the bin.');
+      say.textContent = 'Ticket torn off. Drag it to the bin, or press Enter.';
+      buzz([6, 30, 18]);
+      showBin();
+      if (!calm && lift) ticket.animate([{transform: 'rotate(0deg)'}, {transform: 'rotate(-3deg) translateY(6px)'}, {transform: 'rotate(0deg)'}], {duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)'});
+    }
+    function toss() {
+      if (!torn) return;
+      torn = false;
+      const had = document.activeElement === ticket || document.activeElement === bin;
+      const r = ticket.getBoundingClientRect(), b = binBox();
+      const dx = b.left + b.width / 2 - (r.left + r.width / 2), dy = b.top + b.height / 2 - (r.top + r.height / 2);
+      ticket.classList.remove('float', 'held');
+      const from = ticket.style.transform || 'none';
+      const a = ticket.animate([
+        {transform: from, opacity: 1},
+        {transform: `translate(${bx + dx * 0.55}px, ${by + dy * 0.55 - 40}px) rotate(14deg) scale(.42, .3)`, opacity: 1, offset: 0.45},
+        {transform: `translate(${bx + dx}px, ${by + dy}px) rotate(40deg) scale(.06)`, opacity: 0.2}
+      ], {duration: calm ? 10 : 560, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards'});
+      a.onfinish = () => {
+        ticket.style.visibility = 'hidden';
+        bin.classList.remove('near'); bin.classList.remove('gulp'); void bin.offsetWidth; bin.classList.add('gulp');
+        buzz(12);
+        say.textContent = 'Ticket thrown away';
+        later(900, () => { hideBin(); });
+        later(1200, () => { if (had) document.querySelector('.slide-puck')?.focus({preventScroll: true}); putBack(); ticket.setAttribute('aria-hidden', 'true'); ticket.tabIndex = -1; ticket.setAttribute('aria-label', 'Your ticket. Press Enter to tear it off.'); fold(); });
+      };
+    }
+    bin.addEventListener('click', toss);
+    // Pulling: in the printer it stretches down with resistance, then tears;
+    // loose, it follows the pointer.
+    let drag = null;
+    ticket.addEventListener('pointerdown', e => {
+      if (stage !== 'complete' && !torn) return;
+      if (e.button) return;
+      e.preventDefault();
+      drag = {x: e.clientX, y: e.clientY, t: e.timeStamp, vy: 0, ly: e.clientY, lt: e.timeStamp, bx, by};
+      ticket.classList.add('held'); ticket.classList.remove('float');
+      ticket.getAnimations().forEach(a => a.cancel());
+    });
+    addEventListener('pointermove', e => {
+      if (!drag) return;
+      const dt = Math.max(1, e.timeStamp - drag.lt);
+      drag.vy = 0.7 * drag.vy + 0.3 * (e.clientY - drag.ly) / dt;
+      drag.ly = e.clientY; drag.lt = e.timeStamp;
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!torn) {
+        const pull = Math.max(0, dy), shown = pull / (1 + pull / 160), side = dx / (1 + Math.abs(dx) / 40);
+        ticket.style.transform = `translate(${side * 0.4}px, ${shown}px) rotate(${side * 0.06}deg)`;
+        if (pull > 120 || (pull > 40 && drag.vy > 1.3)) {
+          tearOff(true);
+          // Keep holding it: carry on from where it is now.
+          drag = {x: e.clientX, y: e.clientY, vy: 0, ly: e.clientY, lt: e.timeStamp, bx: 0, by: 0};
+          ticket.classList.add('held');
+        }
+      } else {
+        bx = drag.bx + dx; by = drag.by + dy;
+        ticket.style.transform = `translate(${bx}px, ${by}px) rotate(${Math.max(-8, Math.min(8, dx * 0.02))}deg)`;
+        bin.classList.toggle('near', overBin(e.clientX, e.clientY));
+      }
+    });
+    const drop = e => {
+      if (!drag) return;
+      drag = null;
+      ticket.classList.remove('held');
+      if (!torn) { ticket.classList.add('float'); ticket.style.transition = 'transform .45s cubic-bezier(.3,1.5,.5,1)'; ticket.style.transform = 'none'; setTimeout(() => { if (!torn) ticket.style.transition = ''; }, 460); return; }
+      if (overBin(e.clientX, e.clientY)) { toss(); return; }
+      // Not the bin: float back to where it was torn off.
+      bin.classList.remove('near');
+      bx = 0; by = 0;
+      ticket.classList.add('float');
+      ticket.style.transform = 'none';
+    };
+    addEventListener('pointerup', drop);
+    addEventListener('pointercancel', drop);
+    ticket.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Delete' && e.key !== 'Backspace') return;
+      e.preventDefault();
+      if (!torn && stage === 'complete') { tearOff(false); ticket.focus(); }
+      else if (torn) toss();
+    });
+    addEventListener('resize', () => { if (torn) { bx = 0; by = 0; ticket.style.transform = 'none'; } });
+    return {print};
+  }
+
   // Slide to download.
   const slide = document.getElementById('slide');
   const link = document.getElementById('dl-link');
@@ -1026,6 +1355,7 @@
       wasReady = ready;
     };
     const back = () => { slide.classList.add('spring'); set(0); };
+    const printer = makePrinter(buzz);
     const lines = ['Downloading…', 'Next stop: Aurealis', 'Mind the gap'];
     const go = () => {
       if (busy) return;
@@ -1035,6 +1365,7 @@
       set(max);
       buzz([10, 40, 14]);
       link.click();
+      if (printer) printer.print();
       done.textContent = lines[0];
       setTimeout(() => { done.textContent = lines[1]; }, 1600);
       setTimeout(() => { done.textContent = lines[2]; }, 3000);
